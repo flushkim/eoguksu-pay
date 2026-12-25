@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>어!국수 계좌이체</title>
+<style>
+body{margin:0;background:#f4f4f5;color:#111;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;text-align:center}
+main{max-width:420px;margin:0 auto;padding:24px 16px}
+.card{background:#fff;border-radius:16px;padding:24px 16px;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 16px}
+.num{font-size:28px;font-weight:800;margin:8px 0;white-space:nowrap}
+button,a.btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:16px;margin-top:10px;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer}
+#copy{background:#111;color:#fff}
+.toss{background:#0064ff;color:#fff}
+.kakao{background:#fee500;color:#111}
+p{color:#555;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>어!국수 계좌이체</h1>
+    <p>우리은행</p>
+    <div class="num" id="num">1002-357-064349</div>
+    <p>예금주 : 윤정호</p>
+    <button id="copy">계좌번호 복사</button>
+    <p id="msg" role="status"></p>
+  </div>
+  <div class="card">
+    <p>복사한 뒤 은행 앱을 여세요</p>
+    <a class="btn toss" id="toss" href="supertoss://send?bank=%EC%9A%B0%EB%A6%AC&accountNo=1002357064349">토스로 보내기</a>
+    <a class="btn kakao" id="kakao" href="kakaobank://">카카오뱅크 열기</a>
+    <p>다른 은행은 앱을 직접 열고 붙여넣어 주세요.</p>
+  </div>
+  <p><b>송금 후 화면을 보여주세요.</b></p>
+</main>
+<script>
+const ACCOUNT = "1002357064349";
+function copy() {
+  const t = document.createElement("textarea");
+  t.value = ACCOUNT; t.readOnly = true; t.style.position = "fixed"; t.style.opacity = 0;
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, 99);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  t.remove();
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(ACCOUNT).then(() => done(true), () => done(false));
+  else done(ok);
+}
+function done(ok) {
+  document.getElementById("msg").textContent = ok ? "✅ 복사됐어요" : "복사가 안 되면 번호를 길게 눌러 복사해 주세요";
+}
+for (const id of ["copy", "toss", "kakao"]) document.getElementById(id).addEventListener("click", copy);
+</script>
+</body>
+</html>
