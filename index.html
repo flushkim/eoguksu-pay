@@ -16,6 +16,10 @@ button,a.btn{display:block;width:100%;box-sizing:border-box;border:0;border-radi
 .toss{background:#0064ff;color:#fff}
 .kakao{background:#fee500;color:#111}
 p{color:#555;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin:20px 0 12px}
+.bank{color:#111;font-size:13px;text-decoration:none}
+.bank span{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 auto 6px;border-radius:14px;color:#fff;font-size:17px;font-weight:800}
+.small{font-size:14px}
 </style>
 </head>
 <body>
@@ -29,10 +33,12 @@ p{color:#555;margin:8px 0}
     <p id="msg" role="status"></p>
   </div>
   <div class="card">
-    <p>복사한 뒤 은행 앱을 여세요</p>
-    <a class="btn toss" id="toss" href="supertoss://send?bank=%EC%9A%B0%EB%A6%AC&accountNo=1002357064349">토스로 보내기</a>
-    <a class="btn kakao" id="kakao" href="kakaobank://">카카오뱅크 열기</a>
-    <p>다른 은행은 앱을 직접 열고 붙여넣어 주세요.</p>
+    <p>누르면 번호 복사 후 앱이 열려요</p>
+    <a class="btn toss" id="toss">토스로 보내기</a>
+    <a class="btn kakao" id="kakaobank">카카오뱅크 열기</a>
+    <a class="btn kakao" id="kakaotalk">카카오톡 열기 (카카오페이)</a>
+    <div class="grid" id="banks"></div>
+    <p class="small">스토어 화면이 나오면 <b>열기</b>를 누른 뒤<br>계좌번호를 붙여넣어 주세요.</p>
   </div>
   <p><b>송금 후 화면을 보여주세요.</b></p>
 </main>
@@ -51,7 +57,51 @@ function copy() {
 function done(ok) {
   document.getElementById("msg").textContent = ok ? "✅ 복사됐어요" : "복사가 안 되면 번호를 길게 눌러 복사해 주세요";
 }
-for (const id of ["copy", "toss", "kakao"]) document.getElementById(id).addEventListener("click", copy);
+document.getElementById("copy").addEventListener("click", copy);
+
+const isAndroid = /Android/i.test(navigator.userAgent);
+// Android: open by scheme, falling back to the Play Store page when the app is missing.
+const intent = (scheme, pkg, path = "") => `intent://${path}#Intent;scheme=${scheme};package=${pkg};end`;
+function setLink(el, href) { el.href = href; el.addEventListener("click", copy); }
+
+for (const [id, scheme, pkg, path] of [
+  ["toss", "supertoss", "viva.republica.toss", "send?bank=%EC%9A%B0%EB%A6%AC&accountNo=" + ACCOUNT],
+  ["kakaobank", "kakaobank", "com.kakaobank.channel", ""],
+  ["kakaotalk", "kakaotalk", "com.kakao.talk", ""],
+]) setLink(document.getElementById(id), isAndroid ? intent(scheme, pkg, path) : `${scheme}://${path}`);
+
+// [name, tile text, color, App Store id, Play Store package, scheme (only if known)]
+const BANKS = [
+  ["국민은행", "KB", "#7a6a4f", "373742138", "com.kbstar.kbbank", "kbbank"],
+  ["우리은행", "우리", "#0067ac", "1470181651", "com.wooribank.smart.npib"],
+  ["신한은행", "신한", "#0046ff", "357484932", "com.shinhan.sbanking"],
+  ["하나은행", "하나", "#008485", "6743190232", "com.hanabank.oqf"],
+  ["농협은행", "NH", "#00883f", "1444712671", "nh.smart.banking"],
+  ["NH올원뱅크", "올원", "#0a7d4b", "1641628055", "com.nonghyup.nhallonebank"],
+  ["기업은행", "IBK", "#004c97", "1460543865", "com.ibk.android.ionebank"],
+  ["케이뱅크", "K", "#1a1a5e", "1178872627", "com.kbankwith.smartbank"],
+  ["새마을금고", "MG", "#0072bc", "425089902", "com.smg.spbs"],
+  ["신협", "신협", "#0060a9", "1484456647", "kr.co.cu.onbank"],
+  ["우체국", "우체국", "#d7282f", "554920991", "com.epost.psf.sdsi"],
+  ["SC제일은행", "SC", "#0473ea", "1457418899", "com.scbank.ma30"],
+  ["iM뱅크", "iM", "#00836f", "1067748687", "kr.co.dgb.dgbm"],
+  ["부산은행", "부산", "#c8102e", "1445137607", "kr.co.busanbank.mbp"],
+  ["경남은행", "경남", "#b5121b", "678852685", "com.knb.psb"],
+  ["광주은행", "광주", "#1f3a93", "1576149106", "com.kjbank.asb.pbanking"],
+  ["전북은행", "전북", "#003a8c", "1547903285", "kr.co.jbbank.privatebank"],
+  ["제주은행", "제주", "#e35205", "6443788309", "com.jejubank.smartnew"],
+  ["수협은행", "수협", "#0083ca", "1441936097", "com.suhyup.pesmb"],
+  ["산업은행", "KDB", "#0b4ea2", "392572957", "co.kr.kdb.android.smartkdb"],
+];
+for (const [name, tile, color, ios, pkg, scheme] of BANKS) {
+  const a = document.createElement("a"), icon = document.createElement("span");
+  a.className = "bank"; icon.textContent = tile; icon.style.background = color;
+  a.append(icon, name);
+  setLink(a, isAndroid
+    ? (scheme ? intent(scheme, pkg) : "https://play.google.com/store/apps/details?id=" + pkg)
+    : (scheme ? scheme + "://" : "https://apps.apple.com/kr/app/id" + ios));
+  document.getElementById("banks").append(a);
+}
 </script>
 </body>
 </html>
