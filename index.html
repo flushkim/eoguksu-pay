@@ -36,7 +36,7 @@ p{color:#555;margin:8px 0}
     <p>누르면 번호 복사 후 앱이 열려요</p>
     <a class="btn toss" id="toss">토스로 보내기</a>
     <a class="btn kakao" id="kakaobank">카카오뱅크 열기</a>
-    <a class="btn kakao" id="kakaotalk">카카오톡 열기 (카카오페이)</a>
+    <a class="btn kakao" id="kakaotalk">카카오페이로 보내기</a>
     <div class="grid" id="banks"></div>
     <p class="small">스토어 화면이 나오면 <b>열기</b>를 누른 뒤<br>계좌번호를 붙여넣어 주세요.</p>
   </div>
@@ -67,7 +67,7 @@ function setLink(el, href) { el.href = href; el.addEventListener("click", copy);
 for (const [id, scheme, pkg, path] of [
   ["toss", "supertoss", "viva.republica.toss", "send?bank=%EC%9A%B0%EB%A6%AC&accountNo=" + ACCOUNT],
   ["kakaobank", "kakaobank", "com.kakaobank.channel", ""],
-  ["kakaotalk", "kakaotalk", "com.kakao.talk", ""],
+  ["kakaotalk", "kakaotalk", "com.kakao.talk", "kakaopay/money/to/bank?bank_code=020&bank_account_number=" + ACCOUNT],
 ]) setLink(document.getElementById(id), isAndroid ? intent(scheme, pkg, path) : `${scheme}://${path}`);
 
 // [name, tile text, color, App Store id, Play Store package, scheme (only if known)]
